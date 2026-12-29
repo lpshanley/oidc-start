@@ -1,5 +1,12 @@
 # @lpshanley/scim-core
 
+## 0.7.3
+
+### Patch Changes
+
+- cff1c0c: A filter value keeps an escaped quote that follows the word `and`, such as `userName eq "x and \"y"`. Such a filter was refused as unsupported. The filter is now split in one pass, so a filter padded with many spaces no longer takes quadratic time.
+- 63f1626: `recordTraffic` scrubs a filter value whose quote is never closed, such as `userName eq "alice@x.test`. Such a value was written to the recording as it was sent.
+
 ## 0.7.2
 
 ### Patch Changes
