@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: '26'
           package-manager-cache: false
-      - run: npm install --global pnpm@12.6.0
+      - run: npm install --global pnpm@12.30.1
       - name: Fail on known vulnerabilities in the locked dependencies
         run: pnpm audit --audit-level=high
 
