@@ -28,9 +28,3 @@ catalog:
 
 allowBuilds:
   esbuild: true
-
-# Transitive pins for security advisories. Drop each one once the parent
-# package requires a patched version on its own.
-overrides:
-  # GHSA-hmmp-q352-cg4j
-  'koa@>=3.0.0 <3.3.1': '^3.3.1'
