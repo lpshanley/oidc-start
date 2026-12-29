@@ -444,6 +444,38 @@ export function patchGroup(body: unknown): ScimGroupChange[] {
 const CLAUSE = /^\s*(?:([a-z][\w.]*)|emails\[\s*type\s+eq\s+"((?:[^"\\]|\\.)*)"\s*\]\.value)\s+eq\s+"((?:[^"\\]|\\.)*)"\s*$/i;
 const unescaped = (value: string) => value.replace(/\\(.)/g, "$1");
 const unsupported = () => new ScimError(400, "invalidFilter", "Unsupported filter");
+const blank = (char: string | undefined) => char !== undefined && /\s/.test(char);
+
+/**
+ * Splits a filter at each `and` that stands outside a quoted value. One pass
+ * over the text, so a long filter costs time in proportion to its length.
+ */
+function clauses(filter: string) {
+	const parts: string[] = [];
+	let start = 0;
+	let quoted = false;
+	for (let i = 0; i < filter.length; i++) {
+		const char = filter[i];
+		if (quoted) {
+			// A backslash escapes the next character, so an escaped quote does not close the value.
+			if (char === "\\") i++;
+			else if (char === '"') quoted = false;
+		} else if (char === '"') quoted = true;
+		else if (blank(char)) {
+			let word = i;
+			while (blank(filter[word])) word++;
+			let next = word + 3;
+			if (filter.slice(word, next).toLowerCase() === "and" && blank(filter[next])) {
+				while (blank(filter[next])) next++;
+				parts.push(filter.slice(start, i));
+				start = next;
+				i = next - 1;
+			} else i = word - 1;
+		}
+	}
+	parts.push(filter.slice(start));
+	return parts;
+}
 
 /**
  * The filters providers send to find a resource: `attr eq "value"` clauses
@@ -457,7 +489,7 @@ export function parseFilter<A extends string>(filter: string | null, allowed: re
 		if (result[key] !== undefined && result[key] !== value) throw unsupported();
 		result[key] = value;
 	};
-	for (const clause of filter.split(/\s+and\s+(?=(?:[^"]*"[^"]*")*[^"]*$)/i)) {
+	for (const clause of clauses(filter)) {
 		const match = CLAUSE.exec(unprefixed(clause.trimStart()));
 		if (!match) throw unsupported();
 		const [, attribute, emailType, value] = match;

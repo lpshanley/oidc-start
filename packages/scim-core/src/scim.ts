@@ -1,5 +1,6 @@
 import { MAX_BODY_BYTES, readBody } from "./body.js";
 import type { ScimAdapter } from "./adapter.js";
+import { mountPath } from "./base-path.js";
 import { ScimError } from "./errors.js";
 import { createOperations, type ScimHooks } from "./operations.js";
 import { paging, parseFilter, parseGroup, patchGroup } from "./protocol.js";
@@ -84,7 +85,7 @@ function discovery<T extends { id: string }>(items: T[], id?: string) {
 export function createScim<TConnection, TUser extends ScimUser = ScimUser, TTransaction = undefined>(
 	options: ScimOptions<TConnection, TUser, TTransaction>,
 ) {
-	const basePath = (options.basePath ?? "/scim/v2").replace(/\/+$/, "");
+	const basePath = mountPath(options.basePath);
 	// A monitoring callback must never turn a protocol answer, or a committed
 	// write, into an error. Sync throws and async rejections are both dropped.
 	const report = (problem: ScimProblem) => {
