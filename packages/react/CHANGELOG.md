@@ -1,5 +1,11 @@
 # @lpshanley/oidc-start-react
 
+## 0.7.3
+
+### Patch Changes
+
+- @lpshanley/oidc-start-core@0.7.3
+
 ## 0.7.2
 
 ### Patch Changes
