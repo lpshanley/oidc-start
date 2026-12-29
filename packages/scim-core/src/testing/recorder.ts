@@ -62,6 +62,25 @@ function pathTarget(path: string) {
 	};
 }
 
+/**
+ * Replaces each quoted value of a filter, in one pass. A quote that is never
+ * closed runs to the end of the text, so its value is replaced too.
+ */
+function replaceQuoted(text: string, replace: (value: string) => string) {
+	let out = "";
+	let from = 0;
+	while (from < text.length) {
+		const open = text.indexOf('"', from);
+		if (open === -1) break;
+		let close = open + 1;
+		// A backslash escapes the next character, so an escaped quote does not close the value.
+		while (close < text.length && text[close] !== '"') close += text[close] === "\\" ? 2 : 1;
+		out += `${text.slice(from, open)}"${replace(text.slice(open + 1, close))}"`;
+		from = close + 1;
+	}
+	return out + text.slice(from);
+}
+
 /** Replaces personal values with stable placeholders, so that lookups still match creates. */
 function createScrubber() {
 	const seen = new Map<string, string>();
@@ -111,7 +130,7 @@ function createScrubber() {
 			if (!query) return path;
 			const params = new URLSearchParams(query);
 			const filter = params.get("filter");
-			if (filter) params.set("filter", filter.replace(/"((?:[^"\\]|\\.)*)"/g, (_, value) => `"${placeholder(value)}"`));
+			if (filter) params.set("filter", replaceQuoted(filter, placeholder));
 			return `${pathname}?${params}`;
 		},
 	};

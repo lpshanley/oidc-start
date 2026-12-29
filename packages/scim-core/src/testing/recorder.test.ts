@@ -187,3 +187,13 @@ test("a refused PATCH scrubs the selector echoed in the SCIM error", async () =>
 	expect(response.status).toBe(400);
 	expect(JSON.stringify(entries.at(-1))).not.toContain("sample@example.test");
 });
+
+test("a recording scrubs a filter value whose quote is never closed", async () => {
+	const exchanges: ScimExchange[] = [];
+	const scim = recordTraffic(instance(), { onExchange: (e) => exchanges.push(e) });
+	const idp = createTestProvider(scim, { dialect: "okta" });
+	await idp.send("GET", `/Users?filter=${encodeURIComponent('userName eq "alice@x.test')}`);
+	expect(exchanges.map((e) => e.status)).toEqual([400]);
+	expect(JSON.stringify(exchanges)).not.toMatch(/alice/i);
+	expect(new URLSearchParams(exchanges[0].path.split("?")[1]).get("filter")).toBe('userName eq "person-1"');
+});
