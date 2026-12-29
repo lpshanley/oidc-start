@@ -22,7 +22,7 @@ Install the React adapter in the consuming app. It depends on the matching core 
 pnpm add @lpshanley/oidc-start-react
 ```
 
-To try unreleased changes from this checkout, use two local tarballs instead. From the **library root**, use Node 26 and pnpm 12.6.0. Set `app_dir` to the absolute path of the consuming app.
+To try unreleased changes from this checkout, use two local tarballs instead. From the **library root**, use Node 26 and pnpm 12.30.1. Set `app_dir` to the absolute path of the consuming app.
 
 ```sh
 app_dir=/absolute/path/to/your-app
@@ -74,7 +74,7 @@ For 0.5, replace the revocation adapter with an active-session registry and coor
 
 ## Development
 
-Development and CI use Node 26 and pnpm 12.6.0. CI also smoke-tests the built public packages on the declared minimum, Node 22.12.0, and runs the PostgreSQL example against PostgreSQL 16. The release browser gate uses a local OIDC issuer. See the [Authentik interoperability results and reproduction steps](docs/authentik.md) for the separately tested provider configuration.
+Development and CI use Node 26 and pnpm 12.30.1. CI also smoke-tests the built public packages on the declared minimum, Node 22.12.0, and runs the PostgreSQL example against PostgreSQL 16. The release browser gate uses a local OIDC issuer. See the [Authentik interoperability results and reproduction steps](docs/authentik.md) for the separately tested provider configuration.
 
 ```sh
 pnpm install --frozen-lockfile
