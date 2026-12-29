@@ -44,9 +44,11 @@ export function serializeCookie(
 }
 
 function chunkNames(cookies: Map<string, string>, name: string) {
-	const pattern = new RegExp(`^${name.replace(/[.-]/g, "\\$&")}\\.(\\d+)$`);
+	// The name is compared as text, so no character in it needs escaping.
+	const prefix = `${name}.`;
 	return [...cookies.keys()]
-		.map((key) => ({ key, index: Number(pattern.exec(key)?.[1]) }))
+		.filter((key) => key.startsWith(prefix) && /^\d+$/.test(key.slice(prefix.length)))
+		.map((key) => ({ key, index: Number(key.slice(prefix.length)) }))
 		.filter(({ index }) => Number.isInteger(index))
 		.sort((a, b) => a.index - b.index);
 }
