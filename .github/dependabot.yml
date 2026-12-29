@@ -11,3 +11,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # The init and analyze steps must run the same version, so update them together.
+      codeql-action:
+        patterns: ['github/codeql-action/*']
