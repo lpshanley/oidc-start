@@ -244,6 +244,12 @@ test("filters join eq clauses with and, and reach emails", () => {
 	expect(() => parseFilter('emails.value eq "a"', ["displayName"])).toThrow("Unsupported filter");
 });
 
+test("a filter value keeps an escaped quote that follows an and", () => {
+	const users = ["id", "userName"] as const;
+	expect(parseFilter('userName eq "x and \\"y"', users)).toEqual({ userName: 'x and "y' });
+	expect(parseFilter('userName eq "x and \\"y" and id eq "1"', users)).toEqual({ userName: 'x and "y', id: "1" });
+});
+
 test("attribute names match in any case, and the canonical spelling wins", () => {
 	expect(parseUser({ USERNAME: "bob", Active: false, DisplayName: "B", EMAILS: [{ VALUE: "b@x.test", TYPE: "work" }] })).toMatchObject({
 		userName: "bob",
