@@ -197,3 +197,11 @@ test("a recording scrubs a filter value whose quote is never closed", async () =
 	expect(JSON.stringify(exchanges)).not.toMatch(/alice/i);
 	expect(new URLSearchParams(exchanges[0].path.split("?")[1]).get("filter")).toBe('userName eq "person-1"');
 });
+
+test("a recording's paths are relative to a base path that ends in slashes", async () => {
+	const exchanges: ScimExchange[] = [];
+	const options: ScimOptions<string, ScimUser, undefined> = { adapter: createMemoryAdapter<string>(), authenticate: async () => "acme", basePath: "/idp/scim//" };
+	const scim = recordTraffic(createScim(options), { basePath: "/idp/scim//", onExchange: (e) => exchanges.push(e) });
+	await scim.handle(new Request("https://app.test/idp/scim/Users/missing", { headers: { authorization: "Bearer test-token" } }));
+	expect(exchanges.map((e) => [e.path, e.status])).toEqual([["/Users/missing", 404]]);
+});

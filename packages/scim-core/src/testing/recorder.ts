@@ -1,3 +1,4 @@
+import { mountPath } from "../base-path.js";
 import { MAX_BODY_BYTES, readBody } from "../body.js";
 import { operationKeys } from "../protocol.js";
 
@@ -192,7 +193,7 @@ export function recordTraffic(
 	scim: Handler,
 	options: { basePath?: string; onExchange(exchange: ScimExchange): void },
 ): Handler {
-	const basePath = (options.basePath ?? "/scim/v2").replace(/\/+$/, "");
+	const basePath = mountPath(options.basePath);
 	const scrubber = createScrubber();
 	return {
 		async handle(request) {

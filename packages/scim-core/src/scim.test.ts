@@ -501,6 +501,15 @@ test("discovery lists resources and serves each one as a plain object", async ()
 	expect((await get(scim, '/Schemas?filter=id eq "x"')).status).toBe(403);
 });
 
+test("a base path answers the same with or without trailing slashes", async () => {
+	for (const basePath of ["/idp/scim", "/idp/scim/", "/idp/scim///"]) {
+		const { scim } = setup({ basePath });
+		const response = await scim.handle(new Request("https://app.test/idp/scim/ResourceTypes/User", { headers }));
+		expect(response.status, basePath).toBe(200);
+		expect((await response.json()).meta.location, basePath).toBe("https://app.test/idp/scim/ResourceTypes/User");
+	}
+});
+
 test("paths outside the mount and unsupported methods are refused", async () => {
 	const { scim } = setup();
 	expect((await scim.handle(new Request("https://app.test/scimmy/Users", { headers }))).status).toBe(404);
